@@ -17,6 +17,11 @@ const systemPrompts = [
   "You are an expert teacher. Simplify complex ideas for a beginner.",
 ];
 
+// ✅ Health check (browser test ke liye)
+app.get("/", (req, res) => {
+  res.send("✅ AI Backend is running");
+});
+
 // ===================== ASK QUESTION =====================
 app.post("/ask", async (req, res) => {
   const { question } = req.body;
@@ -36,7 +41,7 @@ app.post("/ask", async (req, res) => {
         Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
       },
       body: JSON.stringify({
-        model: "gpt-4.1-mini",
+        model: "gpt-4o-mini",
         input: [
           { role: "system", content: randomPrompt },
           { role: "user", content: question },
@@ -47,6 +52,7 @@ app.post("/ask", async (req, res) => {
     const data = await response.json();
 
     const answer =
+      data.output_text ||
       data.output?.[0]?.content?.[0]?.text ||
       "Sorry, I couldn't generate an answer.";
 
@@ -58,10 +64,7 @@ app.post("/ask", async (req, res) => {
 });
 
 // ===================== SERVER =====================
-if (process.env.VERCEL !== "1") {
-  // Vercel sets process.env.VERCEL = "1", so only start server locally
-  const PORT = process.env.PORT || 3000;
-  app.listen(PORT, () => {
-    console.log(`✅ Backend running on http://localhost:${PORT}`);
-  });
-}
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`✅ Backend running on http://localhost:${PORT}`);
+});
